@@ -329,6 +329,18 @@
     const style = id >= 9 ? 'background:linear-gradient(' + col + ' 0 28%,#f6f1e4 28% 72%,' + col + ' 72%)' : 'background:' + col;
     return '<span class="mini-ball' + (out ? ' out' : '') + (next ? ' next' : '') + '" style="' + style + '" title="' + esc(T('hud.ballNo', { n: id })) + '"><b>' + id + '</b></span>';
   }
+  /* 窄螢幕與矮橫屏：計分列收成單列，規則與進袋紀錄點一下才展開（寬螢幕一律展開） */
+  const hudCompact = () => matchMedia('(max-aspect-ratio: 1/1), (max-width: 820px), (max-height: 520px)').matches;
+  const hudDetailOpen = () => !hudCompact() || $('.g-scoreboard').classList.contains('expanded');
+  function toggleHudDetail() {
+    if (!hudCompact()) return;
+    const board = $('.g-scoreboard'), open = board.classList.toggle('expanded');
+    $$('#gSeats .pseat').forEach(el => { el.setAttribute('aria-expanded', open ? 'true' : 'false'); el.setAttribute('aria-label', T(open ? 'hud.detailClose' : 'hud.detailOpen')); });
+    syncHudTableLayout();
+    if (App.game) App.game.r.resize();
+  }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#gSeats .pseat')) { Sound.sfx.click(); toggleHudDetail(); } });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('#gSeats .pseat')) { e.preventDefault(); toggleHudDetail(); } });
   App.ui = {
     hud(vm) {
       const resolvingShot = ['strike', 'roll', 'settle'].includes(vm.phase);
@@ -343,7 +355,7 @@
         const potted = s.pottedBalls || [];
         const historyLabel = potted.length ? T('hud.pottedList', { list: potted.map(id => T('hud.ballN', { n: id })).join(T('common.sep')) }) : T('hud.pottedNone');
         const history = potted.length ? potted.map(id => miniBall(id)).join('') : '<span class="potted-empty">' + esc(T('hud.pottedNone')) + '</span>';
-        html += '<div class="pseat seat-' + s.seat + (s.isTurn ? ' turn' : '') + '">' + seatHtml(s) + '<div class="pseat-info"><div class="pname"><span class="n">' + esc(s.name) + '</span>' + tag + right + '</div><div class="pline">' + esc(subtitle) + '</div></div>' +
+        html += '<div class="pseat seat-' + s.seat + (s.isTurn ? ' turn' : '') + '" role="button" tabindex="0" aria-expanded="' + (hudDetailOpen() ? 'true' : 'false') + '" aria-label="' + esc(T(hudDetailOpen() ? 'hud.detailClose' : 'hud.detailOpen')) + '">' + seatHtml(s) + '<div class="pseat-info"><div class="pname"><span class="n">' + esc(s.name) + '</span>' + tag + right + '</div><div class="pline">' + esc(subtitle) + '</div></div>' +
           '<div class="potted-row"><span class="potted-label">' + esc(T('hud.potted')) + '</span><div class="potted-history" role="img" aria-label="' + esc(historyLabel) + '">' + history + '</div></div></div>';
       });
       $('#gSeats').innerHTML = html;

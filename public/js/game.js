@@ -239,7 +239,7 @@
 
     /* ---------- 輸入 ---------- */
     setPower(p) { this.power = Math.max(0.02, Math.min(1, p)); this.ui.power && this.ui.power(this.power); this.sendAim(); }
-    setFine(d) { this.fine = Math.max(-4, Math.min(4, d)); this.ui.fine && this.ui.fine(this.fine); this.sendAim(); }
+    setFine(d) { this.fine = Math.max(-4, Math.min(4, d)); this.loupeT = performance.now(); this.ui.fine && this.ui.fine(this.fine); this.sendAim(); }
     setSpin(u, v) {
       const l = Math.hypot(u, v); if (l > 1) { u /= l; v /= l; }
       this.spin = { u, v }; if (this.jump && (u !== 0 || v !== 0)) this.jump = false; this.ui.spin && this.ui.spin(u, v);
@@ -260,7 +260,7 @@
       this.setSpin(0, mode === 'follow' ? C.PRESET_FOLLOW : (mode === 'draw' ? C.PRESET_DRAW : C.PRESET_STOP));
       Sound.sfx.click && Sound.sfx.click();
     }
-    nudge(deg) { if (this.phase === 'aiming') { this.angle += rad(deg); this.sendAim(); } }
+    nudge(deg) { if (this.phase === 'aiming') { this.angle += rad(deg); this.loupeT = performance.now(); this.sendAim(); } }
     selectPocket(i) {
       if (this.phase !== 'aiming') return;
       if (Rules.needCall(this.state)) { this.call = i; }
@@ -332,7 +332,7 @@
         } else {
           const c = this.cuePos(), a = Math.atan2(t.y - c.y, t.x - c.x), dist = Math.hypot(t.x - c.x, t.y - c.y);
           let d = a - this.lastPtAngle; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-          if (dist > 24) { this.angle += d * (dist < 70 ? 0.55 : 1); this.lastPtAngle = a; this.sendAim(); }
+          if (dist > 24) { this.angle += d * (dist < 70 ? 0.55 : 1); this.lastPtAngle = a; this.loupeT = performance.now(); this.sendAim(); }
         }
         e.preventDefault();
       });
@@ -536,6 +536,34 @@
         if (this.curShot.shot.cb) { const cb2 = this.curShot.preBalls && this.curShot.preBalls.filter(b => b.id === this.curShot.shot.cb)[0]; const lb = this.world && this.world.balls.filter(b => b.id === this.curShot.shot.cb)[0]; const q = lb && lb.pocket < 0 ? lb : cb2; if (q) sc.callBall = { x: q.x, y: q.y }; }
       }
       this.r.draw(sc, now);
+      this.drawLoupe(sc, now);
+    }
+    /* 瞄準放大鏡：拖曳或微調瞄準時，在離碰撞點最遠的角落浮出母球碰到目標球處的局部放大（桌面比例不變） */
+    drawLoupe(sc, now) {
+      const lp = this.loupe || (this.loupe = document.getElementById('gLoupe'));
+      if (!lp) return;
+      const ghost = sc.aim && sc.aim.lines && sc.aim.lines.ghost;
+      const active = this.phase === 'aiming' && ghost && (this.dragMode === 'aim' || (this.loupeT && now - this.loupeT < 1200));
+      if (!active) { if (this.loupeOn) { lp.classList.remove('on'); this.loupeOn = false; } return; }
+      const st = this.r.state, dpr = st.dpr, cv = this.canvas;
+      const f = this.r.toScreen(ghost.x, ghost.y), c = this.r.toScreen(sc.cue.x, sc.cue.y);
+      const css = lp.clientWidth || 92, zoom = 2.4, side = css / zoom;
+      const corners = [[6, 6], [st.w - css - 6, 6], [6, st.h - css - 6], [st.w - css - 6, st.h - css - 6]];
+      let best = corners[0], bd = -1;
+      for (const k of corners) {
+        const mx = k[0] + css / 2, my = k[1] + css / 2, d = Math.min(Math.hypot(mx - f.x, my - f.y), Math.hypot(mx - c.x, my - c.y) + 30);
+        if (d > bd) { bd = d; best = k; }
+      }
+      lp.style.left = best[0] + 'px'; lp.style.top = best[1] + 'px';
+      if (!this.loupeOn) { lp.classList.add('on'); this.loupeOn = true; }
+      const g = lp.getContext('2d'), bw = lp.width;
+      const sx = Math.max(0, Math.min(cv.width - side * dpr, (f.x - side / 2) * dpr)), sy = Math.max(0, Math.min(cv.height - side * dpr, (f.y - side / 2) * dpr));
+      g.clearRect(0, 0, bw, bw);
+      g.save(); g.beginPath(); g.arc(bw / 2, bw / 2, bw / 2 - 3, 0, Math.PI * 2); g.clip();
+      g.fillStyle = '#0b2a1c'; g.fillRect(0, 0, bw, bw);
+      g.drawImage(cv, sx, sy, side * dpr, side * dpr, 0, 0, bw, bw);
+      g.restore();
+      g.lineWidth = 4; g.strokeStyle = '#f4d27a'; g.beginPath(); g.arc(bw / 2, bw / 2, bw / 2 - 3, 0, Math.PI * 2); g.stroke();
     }
     skinFor(seat) {
       if (this.cfg.mode === 'online') return (this.cfg.cues && this.cfg.cues[seat]) || 'maple';

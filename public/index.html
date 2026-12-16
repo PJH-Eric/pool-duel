@@ -160,7 +160,7 @@
           <form class="chat-form" data-chatform><input class="field" maxlength="60" placeholder="輸入訊息…" aria-label="聊天訊息" data-i18n-attr="placeholder=chat.placeholder;aria-label=chat.messageAria"><button class="btn small gold" type="submit" data-i18n="chat.send">送出</button></form>
         </div>
       </aside>
-      <div class="stage"><canvas id="gCanvas" aria-label="球桌（拖曳畫面調整瞄準方向）" data-i18n-attr="aria-label=game.canvasAria"></canvas>
+      <div class="stage"><canvas id="gCanvas" aria-label="球桌（拖曳畫面調整瞄準方向）" data-i18n-attr="aria-label=game.canvasAria"></canvas><canvas id="gLoupe" class="loupe" aria-hidden="true" width="132" height="132"></canvas>
         <button id="gDrawer" class="btn round drawer-btn hidden" aria-label="開啟聊天室" data-i18n-attr="aria-label=chat.openAria" aria-controls="gPanel" aria-expanded="false">☰<span id="gDrawerBadge" class="dot hidden"></span></button>
         <div id="dcBanner" class="dc-banner hidden"></div>
         <button id="btnRack" class="btn small rack-btn hidden" data-i18n="game.rerack">重新擺球</button>

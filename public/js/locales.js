@@ -79,7 +79,7 @@
     'lat.connecting': '連線中', 'lat.ariaConnecting': '網路連線中', 'lat.aria': '網路延遲 {ms} 毫秒', 'lat.title': '與伺服器的來回延遲',
 
     /* ---- 對局：資訊欄與操作 ---- */
-    'hud.preparing': '準備中…', 'hud.timer': '倒數', 'hud.scoreAria': '對局比分與球況', 'hud.seatsAria': '玩家進袋紀錄',
+    'hud.preparing': '準備中…', 'hud.timer': '倒數', 'hud.scoreAria': '對局比分與球況', 'hud.seatsAria': '玩家進袋紀錄', 'hud.detailOpen': '展開規則與進袋紀錄', 'hud.detailClose': '收起規則與進袋紀錄', 'hud.loupe': '瞄準放大',
     'hud.extendAria': '延長回合 25 秒；每位玩家每盤一次', 'hud.extendTitle': '延長 25 秒，每位玩家每盤一次',
     'hud.extendUsedAria': '本盤延長機會已用完', 'hud.extUsed': '已用',
     'hud.you': '你', 'hud.potted': '進袋', 'hud.pottedNone': '尚未進袋', 'hud.pottedList': '已進袋：{list}',
@@ -297,7 +297,7 @@
     'lat.connecting': 'Connecting', 'lat.ariaConnecting': 'Connecting to the network', 'lat.aria': 'Network latency {ms} ms', 'lat.title': 'Round-trip latency to the server',
 
     /* ---- match: HUD & controls ---- */
-    'hud.preparing': 'Getting ready…', 'hud.timer': 'Timer', 'hud.scoreAria': 'Score and table status', 'hud.seatsAria': 'Players and potted balls',
+    'hud.preparing': 'Getting ready…', 'hud.timer': 'Timer', 'hud.scoreAria': 'Score and table status', 'hud.seatsAria': 'Players and potted balls', 'hud.detailOpen': 'Show rules and potted balls', 'hud.detailClose': 'Hide rules and potted balls', 'hud.loupe': 'Aim zoom',
     'hud.extendAria': 'Add 25 seconds to the turn; once per player per rack', 'hud.extendTitle': 'Add 25 s (once per player per rack)',
     'hud.extendUsedAria': 'Extension already used this rack', 'hud.extUsed': 'Used',
     'hud.you': 'You', 'hud.potted': 'Potted', 'hud.pottedNone': 'None yet', 'hud.pottedList': 'Potted: {list}',
@@ -589,6 +589,9 @@ I18N.register("en", { "help.title": "How to play", "help.body": "<h3>Controls</h
     "hud.preparing": "准备中…",
     "hud.timer": "倒数",
     "hud.scoreAria": "对局比分与球况",
+    "hud.detailOpen": "展开规则与进袋记录",
+    "hud.detailClose": "收起规则与进袋记录",
+    "hud.loupe": "瞄准放大",
     "hud.seatsAria": "玩家进袋纪录",
     "hud.extendAria": "延长回合 25 秒；每位玩家每盘一次",
     "hud.extendTitle": "延长 25 秒，每位玩家每盘一次",

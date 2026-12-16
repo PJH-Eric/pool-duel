@@ -550,3 +550,29 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
   .ctl-more .cue-modes button { min-height: 32px; }
   .ctl-more.open { gap: 6px; padding: 8px; }
 }
+
+/* ================= 第二輪：計分列收成單列、瞄準放大鏡、矮橫屏力度條加長 ================= */
+.loupe { position: absolute; left: 6px; top: 6px; width: 92px; height: 92px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .12s; z-index: 4; box-shadow: 0 4px 14px rgba(0, 0, 0, .65); }
+.loupe.on { opacity: 1; }
+@media (max-aspect-ratio: 1/1), (max-width: 820px), (max-height: 520px) {
+  .g-scoreboard:not(.expanded) .pline, .g-scoreboard:not(.expanded) .potted-row { display: none; }
+  .pseat { min-height: 44px; cursor: pointer; }
+  .pseat:focus-visible { outline: 2px solid var(--brass-l); outline-offset: 1px; }
+  .g-scoreboard.expanded .pseat { border-color: rgba(227, 168, 64, .55); }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  #screen-game > .g-controls, #screen-game > .g-controls.swap { gap: 4px; }
+  .g-controls .power-ctl .ctl-head { margin-bottom: 2px; }
+  .loupe { width: 84px; height: 84px; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 400px) {
+  .g-controls .more-btn { padding: 2px 6px; gap: 1px; }
+  .g-controls .shoot { height: 44px; }
+}
+/* 矮橫屏（含 640×360）：返回與設定浮在兩側，計分列上提，讓球桌與力度條多出一整列高度 */
+@media (min-aspect-ratio: 1/1) and (max-height: 450px) and (max-width: 820px) {
+  #screen-game > .g-top { position: absolute; inset: 4px 8px auto; height: 0; padding: 0; pointer-events: none; }
+  #screen-game > .g-top > .btn { position: absolute; top: 0; left: 0; pointer-events: auto; }
+  #screen-game > .g-top .bar-right { position: absolute; top: 0; right: 0; margin-left: 0; pointer-events: auto; }
+  #screen-game > .g-scoreboard { margin-top: 4px; width: min(calc(100% - 104px), 760px); left: 0; }
+}
