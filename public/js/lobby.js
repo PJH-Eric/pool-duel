@@ -14,7 +14,7 @@
   const L = {
     room: null, rooms: [], onlineCount: null, pendingInvite: null, awaitJoin: 0, wasInRoom: false, lastChatAt: 0, dcEnd: 0, dcTimer: 0,
     create: { kind: 'nine', aim: 'full', pockets: 'standard' },
-    inGame: false, status: null, recon: null, inviteInfo: null
+    roomsLoaded: false, inGame: false, status: null, recon: null, inviteInfo: null
   };
   root.PoolLobby = L;
 
@@ -49,10 +49,11 @@
     Net.name = v; if (Net.status === 'open') Net.send({ type: 'rename', name: v });
   }
   L.enter = function () {
-    app().show('lobby'); buildCreateForm(); renderRooms();
+    app().show('lobby'); buildCreateForm(); L.roomsLoaded = false; renderRooms(); paintNetGate();
     if (!Net.enabled) { setStatus('lobby.soloOnly', 'warn'); return; }
     Net.connect(Store.get('nickname'));
     if (Net.status === 'open') { Net.send({ type: 'rooms' }); setStatus('lobby.connected', 'ok'); if (L.pendingInvite) peekInvite(); }
+    paintNetGate();
   };
   L.leaveRoom = function (toHome) {
     Net.send({ type: 'leave' });
@@ -68,6 +69,8 @@
 
   /* ---------- 連線事件 ---------- */
   Net.on('status', s => {
+    if (s.status !== 'open') L.roomsLoaded = false;
+    renderRooms(); paintNetGate();
     if (s.status === 'open') { setStatus('lobby.connected', 'ok'); setTimeout(() => { if (Net.status === 'open' && !L.room) setStatus(''); }, 1800); }
     else if (s.key) setStatus(s.key, s.status === 'failed' ? 'warn' : '', s.params);
     if (s.status !== 'open') { L.onlineCount = null; paintOnlineCount(); }
@@ -110,7 +113,7 @@
     app().toast(text); app().show('lobby'); setStatus('');
     if (Net.status === 'open') Net.send({ type: 'rooms' });
   }
-  Net.on('rooms', m => { L.rooms = m.rooms; L.onlineCount = Number.isInteger(m.online) && m.online >= 0 ? m.online : null; paintOnlineCount(); renderRooms(); });
+  Net.on('rooms', m => { L.rooms = m.rooms; L.roomsLoaded = true; L.onlineCount = Number.isInteger(m.online) && m.online >= 0 ? m.online : null; paintOnlineCount(); renderRooms(); });
   Net.on('error', m => {
     if (m.code === 'invite') showInviteError(m.text, m.params);
     else {
@@ -192,6 +195,11 @@
   }
   function renderRooms() {
     const box = $('#roomList');
+    if (!Net.enabled || Net.status !== 'open' || !L.roomsLoaded) {
+      /* 還沒連上或房間列表還沒回來：不能說「目前沒有公開房間」 */
+      const k = !Net.enabled || Net.status === 'failed' ? 'lobby.roomsOffline' : 'lobby.roomsLoading';
+      box.innerHTML = '<div class="empty" role="status">' + esc(T(k)) + '</div>'; return;
+    }
     if (!L.rooms.length) { box.innerHTML = '<div class="empty">' + T('lobby.empty') + '</div>'; return; }
     box.innerHTML = '';
     L.rooms.forEach(r => {
@@ -202,6 +210,16 @@
       b.onclick = () => { commitNick(); Net.send({ type: 'join', roomId: r.id, role: canPlay ? 'player' : 'spectator' }); };
       row.appendChild(b); box.appendChild(row);
     });
+  }
+
+  /* 沒連上時停用「快速加入／建立房間」，並把原因寫在按鈕下方（暱稱輸入照常可用） */
+  function paintNetGate() {
+    const on = Net.enabled && Net.status === 'open';
+    ['#btnQuick', '#btnCreateToggle', '#btnCreate'].forEach(sel => { const b = $(sel); if (b) b.disabled = !on; });
+    if (!on) $('#createBox').classList.add('hidden');
+    const h = $('#lobbyJoinHint'); if (!h) return;
+    h.hidden = on;
+    h.textContent = on ? '' : T(!Net.enabled ? 'lobby.hintSolo' : Net.status === 'failed' ? 'lobby.hintFail' : 'lobby.hintWait');
   }
 
   function paintOnlineCount() {
@@ -311,7 +329,7 @@
       const nn = Nick.random(); $('#nickInput').value = nn; Store.set('nickname', nn); Net.name = nn;
       if (Net.status === 'open') Net.send({ type: 'rename', name: nn });
     }
-    buildQuick(); paintStatus(); renderRooms();
+    buildQuick(); paintStatus(); renderRooms(); paintNetGate();
     if (!$('#createBox').classList.contains('hidden')) buildCreateForm();
     if (L.room && isRoomVisible()) renderRoom();
     if (L.room) { renderChats(); updateDc(); }

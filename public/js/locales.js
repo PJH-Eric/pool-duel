@@ -40,7 +40,7 @@
     /* ---- 大廳 ---- */
     'lobby.title': '跟別人玩', 'lobby.nick': '暱稱', 'lobby.nickPh': '你的暱稱', 'lobby.nickRandom': '換一個',
     'lobby.quick': '快速加入', 'lobby.create': '建立房間', 'lobby.roomSettings': '房間設定', 'lobby.open': '開房間', 'lobby.publicRooms': '公開房間',
-    'lobby.soloOnly': '只有單機版：這份網頁沒有設定伺服器網址，所以不能線上對戰。', 'lobby.connected': '已連線',
+    'lobby.soloOnly': '只有單機版：這份網頁沒有設定伺服器網址，所以不能線上對戰。', 'lobby.connected': '已連線', 'lobby.roomsLoading': '正在載入公開房間…', 'lobby.roomsOffline': '連上伺服器後才會顯示公開房間。', 'lobby.hintWait': '連線完成後才能按「快速加入」或「建立房間」，暱稱可以先填好。', 'lobby.hintFail': '目前連不上伺服器，連上之前不能快速加入或建立房間。暱稱已保留，會自動重試。', 'lobby.hintSolo': '這份網頁沒有線上伺服器，所以不能快速加入或建立房間。',
     'lobby.empty': '目前沒有公開房間。<br>按「快速加入」會幫你開一間等朋友，或自己「建立房間」後用邀請連結叫朋友。', 'lobby.onlineCount': '目前在線：{n} 人',
     'lobby.players': '{p}/{s} 人', 'lobby.watchers': '{n} 人觀戰', 'lobby.waiting': '等待中', 'lobby.playing': '對局中',
     'lobby.join': '加入', 'lobby.watch': '觀戰',
@@ -258,7 +258,7 @@
     /* ---- lobby ---- */
     'lobby.title': 'Play Online', 'lobby.nick': 'Nickname', 'lobby.nickPh': 'Your nickname', 'lobby.nickRandom': 'Random',
     'lobby.quick': 'Quick Join', 'lobby.create': 'Create Room', 'lobby.roomSettings': 'Room settings', 'lobby.open': 'Open room', 'lobby.publicRooms': 'Public rooms',
-    'lobby.soloOnly': 'Solo only: this page has no server address, so online play is unavailable.', 'lobby.connected': 'Connected',
+    'lobby.soloOnly': 'Solo only: this page has no server address, so online play is unavailable.', 'lobby.connected': 'Connected', 'lobby.roomsLoading': 'Loading public rooms…', 'lobby.roomsOffline': 'Public rooms show up once the server is connected.', 'lobby.hintWait': 'Quick Join and Create Room unlock once connected. You can fill in your nickname meanwhile.', 'lobby.hintFail': 'Cannot reach the server, so Quick Join and Create Room are off until it connects. Your nickname is kept and we keep retrying.', 'lobby.hintSolo': 'This page has no online server, so Quick Join and Create Room are unavailable.',
     'lobby.empty': 'No public rooms right now.<br>Tap “Quick Join” to open one and wait for a friend, or “Create Room” and share an invite link.', 'lobby.onlineCount': 'Online now: {n}',
     'lobby.players': '{p}/{s} players', 'lobby.watchers': '{n} watching', 'lobby.waiting': 'Waiting', 'lobby.playing': 'In game',
     'lobby.join': 'Join', 'lobby.watch': 'Watch',
@@ -497,7 +497,7 @@ I18N.register("en", { "help.title": "How to play", "help.body": "<h3>Controls</h
     "lobby.publicRooms": "公开房间",
     "lobby.onlineCount": "当前在线：{n} 人",
     "lobby.soloOnly": "只有单机版：这份网页没有设定伺服器网址，所以不能线上对战。",
-    "lobby.connected": "已连线",
+    "lobby.connected": "已连线", "lobby.roomsLoading": "正在载入公开房间…", "lobby.roomsOffline": "连上伺服器后才会显示公开房间。", "lobby.hintWait": "连线完成后才能按「快速加入」或「建立房间」，暱称可以先填好。", "lobby.hintFail": "目前连不上伺服器，连上之前不能快速加入或建立房间。暱称已保留，会自动重试。", "lobby.hintSolo": "这份网页没有线上伺服器，所以不能快速加入或建立房间。",
     "lobby.empty": "目前没有公开房间。<br>按「快速加入」会帮你开一间等朋友，或自己「建立房间」后用邀请连结叫朋友。",
     "lobby.players": "{p}/{s} 人",
     "lobby.watchers": "{n} 人观战",
