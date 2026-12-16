@@ -260,23 +260,32 @@
     { id: 'score', ball: '#d8322a' }
   ];
   const LEVEL_IDS = ['kids', 'easy', 'normal', 'hard', 'myth'];
-  let setupKind = 'nine', setupMode = 'ai', setupLevel = 'easy';
+  let setupKind = 'nine', setupMode = 'ai', setupLevel = 'easy', revealSel = null;
   function refreshSetup() {
     const box = $('#kindCards'); box.innerHTML = '';
     KIND_INFO.forEach(k => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'kcard'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', k.id === setupKind ? 'true' : 'false');
       const ballStyle = k.stripe ? 'background:linear-gradient(' + k.ball + ' 0 28%,#f6f1e4 28% 72%,' + k.ball + ' 72%)' : 'background:' + k.ball;
       b.innerHTML = '<div class="k-top"><span class="kball" style="' + ballStyle + '"></span><span class="k-name">' + T('kind.' + k.id + '.name') + '</span><span class="k-tag">' + T('kind.' + k.id + '.tag') + '</span></div><p>' + T('kind.' + k.id + '.desc') + '</p>';
-      b.onclick = () => { setupKind = k.id; Sound.sfx.click(); refreshSetup(); };
+      b.onclick = () => { setupKind = k.id; Sound.sfx.click(); revealSel = '#kindCards .kcard'; refreshSetup(); };
       box.appendChild(b);
     });
-    $$('#modeSeg .seg-b').forEach(b => { b.setAttribute('aria-checked', b.dataset.v === setupMode ? 'true' : 'false'); b.onclick = () => { setupMode = b.dataset.v; Sound.sfx.click(); refreshSetup(); }; });
+    $$('#modeSeg .seg-b').forEach(b => { b.setAttribute('aria-checked', b.dataset.v === setupMode ? 'true' : 'false'); b.onclick = () => { setupMode = b.dataset.v; Sound.sfx.click(); revealSel = '#modeSeg .seg-b'; refreshSetup(); }; });
     const ls = $('#levelSeg'); ls.innerHTML = '';
-    LEVEL_IDS.forEach(id => { const l = { id }; const b = document.createElement('button'); b.type = 'button'; b.className = 'seg-b'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', l.id === setupLevel ? 'true' : 'false'); b.textContent = T('level.' + id + '.name'); b.onclick = () => { setupLevel = l.id; Sound.sfx.click(); refreshSetup(); }; ls.appendChild(b); });
+    LEVEL_IDS.forEach(id => { const l = { id }; const b = document.createElement('button'); b.type = 'button'; b.className = 'seg-b'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', l.id === setupLevel ? 'true' : 'false'); b.textContent = T('level.' + id + '.name'); b.onclick = () => { setupLevel = l.id; Sound.sfx.click(); revealSel = '#levelSeg .seg-b'; refreshSetup(); }; ls.appendChild(b); });
     $('#levelNote').textContent = T('level.' + setupLevel + '.note');
     $('#levelBox').classList.toggle('hidden', setupMode !== 'ai');
     $('#practiceNote').classList.toggle('hidden', setupMode !== 'practice');
-    $('#btnStartSolo').textContent = setupMode === 'ai' ? T('setup.startAi') : T('setup.startPractice');
+    $('#btnStartSolo').textContent = setupMode === 'ai' ? T('setup.startAi') + '・' + T('level.' + setupLevel + '.name') : T('setup.startPractice');
+    if (revealSel) { const sel = revealSel; revealSel = null; revealAboveBar(sel); }
+  }
+  /* 選取後把選中項目捲到固定開始列上方，確保完整露出 */
+  function revealAboveBar(sel) {
+    const el = document.querySelector(sel + '[aria-checked="true"]'), sc = el && el.closest('.scroll'), bar = $('#screen-setup .actions');
+    if (!el || !sc || !bar || !$('#screen-setup').classList.contains('active')) return;
+    const gap = 12, r = el.getBoundingClientRect(), s = sc.getBoundingClientRect(), barTop = Math.min(bar.getBoundingClientRect().top, s.bottom);
+    if (r.bottom > barTop - gap) sc.scrollTop += r.bottom - (barTop - gap);
+    else if (r.top < s.top + gap) sc.scrollTop -= s.top + gap - r.top;
   }
   $('#btnStartSolo').onclick = () => {
     Store.set('lastKind', setupKind); Store.set('lastLevel', setupLevel); Store.set('lastMode', setupMode);

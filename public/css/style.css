@@ -466,8 +466,8 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
 
 /* ================= 單機設定：規則只展開已選項、開始鍵固定 ================= */
 #screen-setup .actions {
-  position: sticky; bottom: 0; z-index: 3; margin: 6px -16px -28px; padding: 12px 16px 14px;
-  background: linear-gradient(rgba(20, 11, 6, 0), rgba(20, 11, 6, .96) 16px);
+  flex: none; display: flex; justify-content: center; padding: 10px 16px 12px;
+  background: rgb(20, 11, 6); box-shadow: 0 -8px 10px -4px rgba(20, 11, 6, .9); position: relative; z-index: 3;
 }
 #screen-setup .actions .btn.big { width: 100%; max-width: 420px; min-height: 52px; }
 @media (max-aspect-ratio: 1/1), (max-width: 820px), (max-height: 520px) {
@@ -489,8 +489,8 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
   #screen-setup .sheet > :nth-child(4) { grid-column: 2; grid-row: 2; }
   #screen-setup .sheet > :nth-child(5) { grid-column: 2; grid-row: 3; }
   #screen-setup .sheet > :nth-child(6) { grid-column: 2; grid-row: 4; }
-  #screen-setup .sheet > :nth-child(7) { grid-column: 2; grid-row: 5; }
-  #screen-setup .actions { margin: 0 0 -28px; }
+  #screen-setup .actions { padding: 6px 16px 8px; }
+  #screen-setup .actions .btn.big { min-height: 48px; }
 }
 
 /* ================= 對局：橫向矮螢幕把力度與擊球放在球桌右側 ================= */
