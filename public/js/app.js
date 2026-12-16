@@ -364,7 +364,7 @@
         const potted = s.pottedBalls || [];
         const historyLabel = potted.length ? T('hud.pottedList', { list: potted.map(id => T('hud.ballN', { n: id })).join(T('common.sep')) }) : T('hud.pottedNone');
         const history = potted.length ? potted.map(id => miniBall(id)).join('') : '<span class="potted-empty">' + esc(T('hud.pottedNone')) + '</span>';
-        html += '<div class="pseat seat-' + s.seat + (s.isTurn ? ' turn' : '') + '" role="button" tabindex="0" aria-expanded="' + (hudDetailOpen() ? 'true' : 'false') + '" aria-label="' + esc(T(hudDetailOpen() ? 'hud.detailClose' : 'hud.detailOpen')) + '">' + seatHtml(s) + '<div class="pseat-info"><div class="pname"><span class="n">' + esc(s.name) + '</span>' + tag + right + '</div><div class="pline">' + esc(subtitle) + '</div></div>' +
+        html += '<div class="pseat seat-' + s.seat + (s.isTurn ? ' turn' : '') + '" role="button" tabindex="0" aria-expanded="' + (hudDetailOpen() ? 'true' : 'false') + '" aria-label="' + esc(T(hudDetailOpen() ? 'hud.detailClose' : 'hud.detailOpen')) + '">' + seatHtml(s) + '<div class="pseat-info"><div class="pname"><span class="n n-full">' + esc(s.name) + '</span><span class="n n-short">' + esc(s.short || s.name) + '</span>' + tag + right + '</div><div class="pline">' + esc(subtitle) + '</div></div>' +
           '<div class="potted-row"><span class="potted-label">' + esc(T('hud.potted')) + '</span><div class="potted-history" role="img" aria-label="' + esc(historyLabel) + '">' + history + '</div></div></div>';
       });
       $('#gSeats').innerHTML = html;

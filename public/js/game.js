@@ -68,6 +68,14 @@
 
     get isOnline() { return this.cfg && this.cfg.mode === 'online'; }
     get isMyTurn() { return this.state && this.state.phase === 'play' && this.state.turn === this.mySeat && this.mySeat >= 0; }
+    /* 窄螢幕計分列用的短標籤：自己是「你」，對手依身分顯示「電腦／練習／對手」 */
+    seatShort(i) {
+      const s = this.cfg.seats[i];
+      if (i === this.mySeat) return T('seat.you');
+      if (s && s.key === 'seat.ai') return T('seat.cpu');
+      if (s && (s.key === 'seat.practice' || s.key === 'seat.empty')) return T(s.key);
+      return T('seat.opp');
+    }
     seatName(i) {
       const s = this.cfg.seats[i];
       if (s && s.key) return T(s.key, s.level ? { level: T('level.' + s.level + '.name') } : null);
@@ -130,7 +138,7 @@
       const s = this.state, kind = s.kind, seats = [];
       if (this.statusState !== s) { this.statusState = s; this.statusRevision++; }
       for (let i = 0; i < 2; i++) {
-        const o = { seat: i, name: this.seatName(i), you: i === this.mySeat, isTurn: s.turn === i && s.phase !== 'over', line1: '', line2: '', balls: [], pottedBalls: (this.stats[i] && this.stats[i].pottedBalls || []).slice(), score: null };
+        const o = { seat: i, name: this.seatName(i), short: this.seatShort(i), you: i === this.mySeat, isTurn: s.turn === i && s.phase !== 'over', line1: '', line2: '', balls: [], pottedBalls: (this.stats[i] && this.stats[i].pottedBalls || []).slice(), score: null };
         if (kind === 'eight') {
           const g = s.groups[i];
           o.line1 = g ? (g === 'solid' ? T('hud.solid') : T('hud.stripe')) : T('hud.noGroup');

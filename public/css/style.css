@@ -576,3 +576,12 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
   #screen-game > .g-top .bar-right { position: absolute; top: 0; right: 0; margin-left: 0; pointer-events: auto; }
   #screen-game > .g-scoreboard { margin-top: 4px; width: min(calc(100% - 104px), 760px); left: 0; }
 }
+
+/* 計分列短標籤：平時顯示完整名稱；窄螢幕收合時改顯示「你／電腦」，點一下展開詳情才看完整名稱 */
+.pseat .pname .n-short { display: none; }
+@media (max-width: 420px) {
+  .g-scoreboard:not(.expanded) .pseat .pname .n-full,
+  .g-scoreboard .pseat .pname .tag { display: none; }
+  .g-scoreboard:not(.expanded) .pseat .pname .n-short { display: inline; }
+  .g-scoreboard.expanded .pseat .pname .n-full { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+}
