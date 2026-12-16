@@ -215,15 +215,26 @@
   function bindSlider(el, o) {
     const knob = el.querySelector('.knob'), fill = el.querySelector('.fill');
     const frac = () => (o.get() - o.min) / (o.max - o.min);
+    /* 橫向矮螢幕時力度條改成直立（球桌右側），由上往下是大到小 */
+    const vertical = () => !!fill && el.offsetHeight > el.offsetWidth;
     const render = () => {
       const f = Math.max(0, Math.min(1, frac()));
-      knob.style.left = 'calc(17px + (100% - 34px) * ' + f + ')';
-      if (fill) fill.style.width = 'calc(4px + (100% - 8px) * ' + f + ')';
+      const v = vertical();
+      el.classList.toggle('v', v);
+      if (v) {
+        knob.style.left = ''; knob.style.top = 'calc(100% - 17px - (100% - 34px) * ' + f + ')';
+        if (fill) { fill.style.width = ''; fill.style.height = 'calc(4px + (100% - 8px) * ' + f + ')'; }
+      } else {
+        knob.style.top = ''; knob.style.left = 'calc(17px + (100% - 34px) * ' + f + ')';
+        if (fill) { fill.style.height = ''; fill.style.width = 'calc(4px + (100% - 8px) * ' + f + ')'; }
+      }
       el.setAttribute('aria-valuenow', String(Math.round(o.get() * (o.aria || 1) * 100) / 100));
     };
     el.__render = render;
     const fromPointer = e => {
-      const r = el.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left - 17) / (r.width - 34)));
+      const r = el.getBoundingClientRect(), f = vertical()
+        ? Math.max(0, Math.min(1, 1 - (e.clientY - r.top - 17) / (r.height - 34)))
+        : Math.max(0, Math.min(1, (e.clientX - r.left - 17) / (r.width - 34)));
       let v = o.min + f * (o.max - o.min); v = Math.round(v / o.step) * o.step;
       if (o.snap != null && Math.abs(v - o.snap) <= o.snapR) v = o.snap;
       o.set(Math.max(o.min, Math.min(o.max, +v.toFixed(4)))); render();
@@ -398,7 +409,20 @@
     ball.addEventListener('pointerup', () => { drag = false; });
     ball.addEventListener('keydown', e => { const g = App.game; if (!g) return; const st = 0.1; let { u, v } = spin; if (e.key === 'ArrowLeft') u -= st; else if (e.key === 'ArrowRight') u += st; else if (e.key === 'ArrowUp') v -= st; else if (e.key === 'ArrowDown') v += st; else return; g.setSpin(u, v); e.preventDefault(); });
   })();
-  document.addEventListener('pointerdown', e => { const pop = $('#spinPop'); if (!pop.classList.contains('hidden') && !Store.get('showSpin') && !e.target.closest('.spin-ctl')) setSpinOpen(false); });
+  document.addEventListener('pointerdown', e => { const pop = $('#spinPop'); if (!pop.classList.contains('hidden') && !Store.get('showSpin') && !e.target.closest('.spin-ctl') && !e.target.closest('.ctl-more')) setSpinOpen(false); });
+  /* 橫向矮螢幕：擊球點與微調收進右側欄的「擊球點・微調」，點開才展開 */
+  const landscapeShort = () => matchMedia('(min-aspect-ratio: 1/1) and (max-height: 520px)').matches;
+  function setMoreOpen(open) {
+    $('#ctlMore').classList.toggle('open', open);
+    $('#btnMore').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (landscapeShort()) setSpinOpen(open);
+  }
+  $('#btnMore').onclick = () => { Sound.sfx.click(); setMoreOpen(!$('#ctlMore').classList.contains('open')); };
+  $('#gControls').addEventListener('keydown', e => { if (e.key === 'Escape' && $('#ctlMore').classList.contains('open') && landscapeShort()) { setMoreOpen(false); $('#btnMore').focus(); e.stopPropagation(); } });
+  window.addEventListener('resize', () => {
+    if (!landscapeShort() && $('#ctlMore').classList.contains('open')) { setMoreOpen(false); setSpinOpen(false); }
+    if (App.game) { powerSlider.render(); fineSlider.render(); }
+  });
 
   const powerSlider = { render() {} }, fineSlider = { render() {} };
   powerSlider.render = bindSlider($('#powerSlider'), { min: 0, max: 1, step: 0.01, get: () => (App.game ? App.game.power : 0.5), set: v => App.game && App.game.setPower(Math.max(0.02, v)), aria: 100 });
