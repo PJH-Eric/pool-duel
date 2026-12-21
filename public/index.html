@@ -260,5 +260,12 @@
 <!--SEO:GAMEPLAY:END-->
   <script defer src="js/locales/result-share.js"></script>
   <script defer src="js/result-share.js"></script>
+  <script>
+    if (location.hostname === 'pjh-eric.github.io') {
+      const gameMenuAds = document.createElement('script');
+      gameMenuAds.src = '/game-menu-ads.js';
+      document.head.appendChild(gameMenuAds);
+    }
+  </script>
 </body>
 </html>
